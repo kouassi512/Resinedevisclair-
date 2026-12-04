@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Résine & Devis Clair — Précision Chantier</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card-2: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #f59e0b;
+      --success: #22c55e;
+      --border: #283548;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 14px;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .container { max-width: 720px; margin: 0 auto; }
+    .badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 1.45rem; margin: 0 0 4px 0; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin: 0 0 16px 0; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 0 0 10px 0;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    .hidden { display: none; }
+    .layer-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .layer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .result-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 5px 0;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.15);
+      font-size: 0.92rem;
+    }
+    .row:last-child { border-bottom: none; }
+    .total {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--accent);
+      padding-top: 10px;
+      margin-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+    .warn {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.82rem;
+      margin-top: 10px;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .btn-primary { background: var(--accent); color: #061322; }
+    .btn-copy { background: var(--success); color: #052e16; }
+    .status { font-size: 0.84rem; color: var(--success); margin-top: 8px; min-height: 18px; }
+    @media (max-width: 600px) {
+      .grid, .grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <span class="badge">OUTIL PRO • PRÉCISION & NORMES</span>
+    <h1>Résine & Devis Clair</h1>
+    <p class="subtitle">Calcul strict des surfaces, épaisseurs (mm), ratios de mélange et devis chantier prêt pour WhatsApp.</p>
+
+    <!-- 1. GEOMETRIE & SURFACE -->
+    <div class="card">
+      <div class="section-title">1. Dimensions & Surface</div>
+      <div class="grid">
+        <div>
+          <label for="mode">Mode de saisie surface</label>
+          <select id="mode" onchange="toggleMode()">
+            <option value="rect" selected>Rectangle (Longueur × Largeur)</option>
+            <option value="direct">Surface directe (m²)</option>
+          </select>
+        </div>
+        <div>
+          <label for="waste">Marge sécurité / pertes (%)</label>
+          <input type="number" id="waste" step="0.5" min="0" max="100" value="10" />
+        </div>
+      </div>
+
+      <div id="rectInputs" class="grid" style="margin-top: 10px;">
+        <div>
+          <label for="length">Longueur (m)</label>
+          <input type="number" id="length" step="0.01" min="0" value="6.00" />
+        </div>
+        <div>
+          <label for="width">Largeur (m)</label>
+          <input type="number" id="width" step="0.01" min="0" value="4.00" />
+        </div>
+      </div>
+
+      <div id="directInputs" class="hidden" style="margin-top: 10px;">
+        <label for="directArea">Surface mesurée (m²)</label>
+        <input type="number" id="directArea" step="0.01" min="0" value="24.00" />
+      </div>
+    </div>
+
+    <!-- 2. PARAMETRES DE MELANGE & DENSITE -->
+    <div class="card">
+      <div class="section-title">2. Ratio & Densité Système</div>
+      <div class="grid-3">
+        <div>
+          <label for="ratioPreset">Ratio Résine A : Durcisseur B</label>
+          <select id="ratioPreset" onchange="toggleCustomRatio()">
+            <option value="2" selected>2 : 1 (Standard)</option>
+            <option value="1">1 : 1</option>
+            <option value="3">3 : 1</option>
+            <option value="custom">Personnalisé</option>
+          </select>
+        </div>
+        <div id="customRatioBox" class="hidden">
+          <label for="customRatioVal">Part A pour 1 part B</label>
+          <input type="number" id="customRatioVal" step="0.05" min="0.1" value="2.5" />
+        </div>
+        <div>
+          <label for="density">Densité moyenne (kg / L)</label>
+          <input type="number" id="density" step="0.01" min="0.5" max="3" value="1.10" />
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. COUCHES TECHNIQUES -->
+    <div class="card">
+      <div class="section-title">3. Couches & Épaisseurs (en mm)</div>
+
+      <div class="layer-box">
+        <div class="layer-header">
+          <span>Couche 1 : Primaire d'accrochage</span>
+          <label style="display:inline-flex;align-items:center;gap:6px;margin:0;color:var(--text);">
+            <input type="checkbox" id="usePrimer" checked style="width:auto;" /> Actif
+          </label>
+        </div>
+        <div class="grid-3">
+          <div>
+            <label for="primerMm">Épaisseur (mm)</label>
+            <input type="number" id="primerMm" step="0.05" min="0" value="0.25" />
+          </div>
+          <div>
+            <label for="primerPrice">Prix kit / kg (FCFA)</label>
+            <input type="number" id="primerPrice" step="100" min="0" value="4500" />
+          </div>
+          <div>
+            <label for="primerInfo">Équivalent microns</label>
+            <input type="text" id="primerMicrons" readonly value="250 µm" />
+          </div>
+        </div>
+      </div>
+
+      <div class="layer-box">
+        <div class="layer-header">
+          <span>Couche 2 : Masse / Résine / Autolissant</span>
+          <label style="display:inline-flex;align-items:center;gap:6px;margin:0;color:var(--text);">
+            <input type="checkbox" id="useBody" checked style="width:auto;" /> Actif
+          </label>
+        </div>
+        <div class="grid-3">
+          <div>
+            <label for="bodyMm">Épaisseur (mm)</label>
+            <input type="number" id="bodyMm" step="0.1" min="0" value="1.50" />
+          </div>
+          <div>
+            <label for="bodyPrice">Prix kit / kg (FCFA)</label>
+            <input type="number" id="bodyPrice" step="100" min="0" value="5500" />
+          </div>
+          <div>
+            <label for="bodyInfo">Équivalent microns</label>
+            <input type="text" id="bodyMicrons" readonly value="1500 µm" />
+          </div>
+        </div>
+      </div>
+
+      <div class="layer-box">
+        <div class="layer-header">
+          <span>Couche 3 : Finition / Topcoat</span>
+          <label style="display:inline-flex;align-items:center;gap:6px;margin:0;color:var(--text);">
+            <input type="checkbox" id="useTop" checked style="width:auto;" /> Actif
+          </label>
+        </div>
+        <div class="grid-3">
+          <div>
+            <label for="topMm">Épaisseur (mm)</label>
+            <input type="number" id="topMm" step="0.05" min="0" value="0.20" />
+          </div>
+          <div>
+            <label for="topPrice">Prix kit / kg (FCFA)</label>
+            <input type="number" id="topPrice" step="100" min="0" value="6000" />
+          </div>
+          <div>
+            <label for="topInfo">Équivalent microns</label>
+            <input type="text" id="topMicrons" readonly value="200 µm" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. MAIN D'OEUVRE & MARGE -->
+    <div class="card">
+      <div class="section-title">4. Main-d'œuvre & Sécurité Devis</div>
+      <div class="grid">
+        <div>
+          <label for="laborPerM2">Main-d'œuvre / m² utile (FCFA)</label>
+          <input type="number" id="laborPerM2" step="100" min="0" value="3500" />
+        </div>
+        <div>
+          <label for="contingencyPct">Marge imprévu / transport (%)</label>
+          <input type="number" id="contingencyPct" step="1" min="0" max="100" value="5" />
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="calculate()">Calculer avec précision</button>
+
+      <div class="result-box" id="results" style="margin-top: 12px;">
+        <div class="row"><span>Surface brute :</span><strong id="outRawArea">24.00 m²</strong></div>
+        <div class="row"><span>Surface corrigée (avec pertes) :</span><strong id="outAdjArea">26.40 m²</strong></div>
+        <div class="row"><span>Épaisseur totale cumulée :</span><strong id="outTotalMm">1.95 mm (1950 µm)</strong></div>
+        <div class="row"><span>Volume total nécessaire :</span><strong id="outVol">51.48 L</strong></div>
+        <div class="row"><span>Masse totale estimée :</span><strong id="outMass">56.63 kg</strong></div>
+        <div class="row"><span>→ Partie A (Résine) :</span><strong id="outPartA">37.75 kg</strong></div>
+        <div class="row"><span>→ Partie B (Durcisseur) :</span><strong id="outPartB">18.88 kg</strong></div>
+        <div class="row"><span>Total matières :</span><strong id="outMatCost">305 244 FCFA</strong></div>
+        <div class="row"><span>Main-d'œuvre :</span><strong id="outLaborCost">92 400 FCFA</strong></div>
+        <div class="row"><span>Imprévu / transport :</span><strong id="outContingency">19 882 FCFA</strong></div>
+        <div class="row total"><span>TOTAL DEVIS ESTIMÉ :</span><span id="outGrandTotal">417 526 FCFA</span></div>
+      </div>
+
+      <div class="warn">
+        <strong>Règle de chantier :</strong> respectez toujours le ratio exact indiqué sur la fiche technique du fabricant. Un mauvais dosage de durcisseur compromet le séchage et la dureté finale.
+      </div>
+
+      <button class="btn-copy" onclick="copyQuote()">Copier le devis complet pour WhatsApp</button>
+      <div class="status" id="statusMsg"></div>
+    </div>
+  </div>
+
+  <script>
+    function fmtFcfa(n) {
+      return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " FCFA";
+    }
+
+    function toggleMode() {
+      const mode = document.getElementById("mode").value;
+      document.getElementById("rectInputs").classList.toggle("hidden", mode !== "rect");
+      document.getElementById("directInputs").classList.toggle("hidden", mode !== "direct");
+      calculate();
+    }
+
+    function toggleCustomRatio() {
+      const val = document.getElementById("ratioPreset").value;
+      document.getElementById("customRatioBox").classList.toggle("hidden", val !== "custom");
+      calculate();
+    }
+
+    function getRatioA() {
+      const preset = document.getElementById("ratioPreset").value;
+      if (preset === "custom") {
+        return Math.max(0.05, parseFloat(document.getElementById("customRatioVal").value) || 2);
+      }
+      return parseFloat(preset) || 2;
+    }
+
+    function calculate() {
+      const mode = document.getElementById("mode").value;
+      const waste = Math.max(0, parseFloat(document.getElementById("waste").value) || 0);
+      const density = Math.max(0.1, parseFloat(document.getElementById("density").value) || 1.1);
+      const ratioA = getRatioA();
+      const laborPerM2 = Math.max(0, parseFloat(document.getElementById("laborPerM2").value) || 0);
+      const contingencyPct = Math.max(0, parseFloat(document.getElementById("contingencyPct").value) || 0);
+
+      let rawArea = 0;
+      if (mode === "rect") {
+        const l = Math.max(0, parseFloat(document.getElementById("length").value) || 0);
+        const w = Math.max(0, parseFloat(document.getElementById("width").value) || 0);
+        rawArea = l * w;
+      } else {
+        rawArea = Math.max(0, parseFloat(document.getElementById("directArea").value) || 0);
+      }
+
+      const adjArea = rawArea * (1 + waste / 100);
+
+      const layers = [
+        {
+          active: document.getElementById("usePrimer").checked,
+          mm: Math.max(0, parseFloat(document.getElementById("primerMm").value) || 0),
+          price: Math.max(0, parseFloat(document.getElementById("primerPrice").value) || 0),
+          elMicrons: document.getElementById("primerMicrons")
+        },
+        {
+          active: document.getElementById("useBody").checked,
+          mm: Math.max(0, parseFloat(document.getElementById("bodyMm").value) || 0),
+          price: Math.max(0, parseFloat(document.getElementById("bodyPrice").value) || 0),
+          elMicrons: document.getElementById("bodyMicrons")
+        },
+        {
+          active: document.getElementById("useTop").checked,
+          mm: Math.max(0, parseFloat(document.getElementById("topMm").value) || 0),
+          price: Math.max(0, parseFloat(document.getElementById("topPrice").value) || 0),
+          elMicrons: document.getElementById("topMicrons")
+        }
+      ];
+
+      let totalMm = 0;
+      let totalVolL = 0;
+      let totalMassKg = 0;
+      let matCost = 0;
+
+      layers.forEach(layer => {
+        layer.elMicrons.value = Math.round(layer.mm * 1000) + " µm";
+        if (layer.active && layer.mm > 0) {
+          totalMm += layer.mm;
+          const volL = adjArea * layer.mm;
+          const massKg = volL * density;
+          totalVolL += volL;
+          totalMassKg += massKg;
+          matCost += massKg * layer.price;
+        }
+      });
+
+      const partA = (totalMassKg * ratioA) / (ratioA + 1);
+      const partB = totalMassKg / (ratioA + 1);
+      const laborCost = adjArea * laborPerM2;
+      const subtotal = matCost + laborCost;
+      const contingency = subtotal * (contingencyPct / 100);
+      const grandTotal = subtotal + contingency;
+
+      document.getElementById("outRawArea").textContent = rawArea.toFixed(2) + " m²";
+      document.getElementById("outAdjArea").textContent = adjArea.toFixed(2) + " m²";
+      document.getElementById("outTotalMm").textContent = totalMm.toFixed(2) + " mm (" + Math.round(totalMm * 1000) + " µm)";
+      document.getElementById("outVol").textContent = totalVolL.toFixed(2) + " L";
+      document.getElementById("outMass").textContent = totalMassKg.toFixed(2) + " kg";
+      document.getElementById("outPartA").textContent = partA.toFixed(2) + " kg";
+      document.getElementById("outPartB").textContent = partB.toFixed(2) + " kg";
+      document.getElementById("outMatCost").textContent = fmtFcfa(matCost);
+      document.getElementById("outLaborCost").textContent = fmtFcfa(laborCost);
+      document.getElementById("outContingency").textContent = fmtFcfa(contingency);
+      document.getElementById("outGrandTotal").textContent = fmtFcfa(grandTotal);
+    }
+
+    function copyQuote() {
+      const getText = id => document.getElementById(id).textContent;
+      const text =
+`DEVIS TECHNIQUE — RÉSINE & REVÊTEMENT
+• Surface brute : ${getText("outRawArea")}
+• Surface corrigée : ${getText("outAdjArea")}
+• Épaisseur totale : ${getText("outTotalMm")}
+• Volume estimé : ${getText("outVol")}
+• Masse totale : ${getText("outMass")}
+  - Partie A (Résine) : ${getText("outPartA")}
+  - Partie B (Durcisseur) : ${getText("outPartB")}
+• Matières : ${getText("outMatCost")}
+• Main-d'œuvre : ${getText("outLaborCost")}
+• Imprévu / transport : ${getText("outContingency")}
+• TOTAL ESTIMÉ : ${getText("outGrandTotal")}`;
+
+      navigator.clipboard.writeText(text).then(() => {
+        document.getElementById("statusMsg").textContent = "Devis copié dans le presse-papiers. Prêt à coller sur WhatsApp.";
+      });
+    }
+
+    document.querySelectorAll("input, select").forEach(el => {
+      el.addEventListener("input", calculate);
+      el.addEventListener("change", calculate);
+    });
+
+    calculate();
+  </script>
+</body>
+</html>
