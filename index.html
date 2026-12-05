@@ -438,6 +438,34 @@
     });
 
     calculate();
+    const SHEET_ID = "1LnhGlChMd50RRgyo4gegIaq7fipqgMvXWjqerQ6EzBk";
+const SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json`;
+
+(async function verifierAcces() {
+  const codeSaisi = prompt("Entrez votre code d'accès abonné Résine & Devis Clair :");
+  if (!codeSaisi) {
+    document.body.innerHTML = "<div style='padding:30px;font-family:sans-serif;color:#fff;background:#0b1120;min-height:100vh'><h2>Accès requis</h2><p>Rechargez la page et entrez un code valide.</p></div>";
+    return;
+  }
+
+  try {
+    const res = await fetch(SHEET_URL);
+    const txt = await res.text();
+    const json = JSON.parse(txt.substring(txt.indexOf("{"), txt.lastIndexOf("}") + 1));
+    const rows = json.table.rows || [];
+
+    const codesValides = rows
+      .map(r => (r.c && r.c[0] && r.c[0].v ? String(r.c[0].v).trim() : ""))
+      .filter(Boolean);
+
+    if (!codesValides.includes(codeSaisi.trim())) {
+      document.body.innerHTML = "<div style='padding:30px;font-family:sans-serif;color:#fff;background:#0b1120;min-height:100vh'><h2>Code invalide</h2><p>Ce code n'est pas reconnu dans la liste des abonnés.</p></div>";
+    }
+  } catch (err) {
+    document.body.innerHTML = "<div style='padding:30px;font-family:sans-serif;color:#fff;background:#0b1120;min-height:100vh'><h2>Erreur de vérification</h2><p>Vérifiez que le Google Sheet est partagé en lecture publique.</p></div>";
+  }
+})();
+
   </script>
 </body>
 </html>
