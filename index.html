@@ -338,25 +338,130 @@
       setTimeout(() => {
         if (navigator.clipboard && navigator.clipboard.readText) {
           navigator.clipboard.readText().then(clip => {
-            if (clip && !clip.includes("Pigment Couche 2") && navigator.clipboard.writeText) {
-              navigator.clipboard.writeText(appendPigmentToText(clip)).catch(() => {});
+
+           <div style="margin-top:10px;">
+  <label for="pigmentPct">Pigment Couche 2 (% de la résine)</label>
+  <input type="number" id="pigmentPct" value="2" min="0" max="50" step="0.1" oninput="updatePigment()">
+  <div id="pigmentResult" style="margin-top:6px; font-weight:600;"></div>
+</div>
+<script>
+(function() {
+  const pctInput = document.getElementById("pigmentPct");
+  const outDiv = document.getElementById("pigmentResult");
+  const bodyMm = document.getElementById("bodyMm");
+  const bodyMicrons = document.getElementById("bodyMicrons");
+
+  function getResineCouche2Kg() {
+    let resinKg = 0;
+    document.querySelectorAll("*").forEach(el => {
+      if (el.children.length === 0 && el.textContent) {
+        const parentText = el.parentElement ? el.parentElement.textContent : "";
+        const match = parentText.match(/([0-9]+([.,][0-9]+)?)\s*kg/i);
+        if (match && /couche\s*2|partie\s*a|r[ée]sine/i.test(parentText)) {
+          const val = parseFloat(match[1].replace(",", "."));
+          if (!isNaN(val) && val > resinKg) resinKg = val;
+        }
+      }
+    });
+    return resinKg;
+  }
+
+  function getPigmentLine() {
+    const pct = parseFloat(pctInput && pctInput.value ? pctInput.value : 0) || 0;
+    const resinKg = getResineCouche2Kg();
+    const grams = resinKg > 0 ? Math.round((resinKg * 1000 * (pct / 100)) * 10) / 10 : 0;
+    return `Pigment Couche 2 (${pct}%) : ${grams} g`;
+  }
+
+  function appendPigmentToText(text) {
+    if (!text) return text;
+    if (text.includes("Pigment Couche 2")) return text;
+    return `${text.trim()}\n${getPigmentLine()}`;
+  }
+
+  function writeClipboardFallback(text) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    } catch (e) {}
+  }
+
+  function updatePigment() {
+    const pct = parseFloat(pctInput && pctInput.value ? pctInput.value : 0) || 0;
+    const resinKg = getResineCouche2Kg();
+    if (!outDiv) return;
+    if (resinKg > 0) {
+      const grams = Math.round((resinKg * 1000 * (pct / 100)) * 10) / 10;
+      outDiv.textContent = `Pigment nécessaire : ${grams} g (sur ${resinKg} kg de résine Couche 2)`;
+    } else {
+      outDiv.textContent = `Dosage réglé à ${pct}% de la résine Couche 2 (calcul auto dès que la masse est disponible)`;
+    }
+  }
+
+  function hookCopyQuote() {
+    if (typeof window.copyQuote === "function" && !window.copyQuote._pigmentHooked) {
+      const origCopy = window.copyQuote;
+      window.copyQuote = function(...args) {
+        const ret = origCopy.apply(this, args);
+        if (typeof ret === "string") {
+          const finalText = appendPigmentToText(ret);
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(finalText).catch(() => writeClipboardFallback(finalText));
+          } else {
+            writeClipboardFallback(finalText);
+          }
+          return finalText;
+        }
+        if (navigator.clipboard && navigator.clipboard.readText && navigator.clipboard.writeText) {
+          navigator.clipboard.readText().then(t => {
+            const updated = appendPigmentToText(t);
+            if (updated !== t) {
+              navigator.clipboard.writeText(updated).catch(() => writeClipboardFallback(updated));
             }
           }).catch(() => {});
         }
-      }, 250);
+        return ret;
+      };
+      window.copyQuote._pigmentHooked = true;
+    }
+  }
+
+  document.addEventListener("copy", (e) => {
+    const sel = window.getSelection ? window.getSelection().toString() : "";
+    if (sel && sel.trim().length > 0 && !sel.includes("Pigment Couche 2")) {
+      const updated = appendPigmentToText(sel);
+      if (e.clipboardData) {
+        e.preventDefault();
+        e.clipboardData.setData("text/plain", updated);
+      }
     }
   });
 
-  if (pctInput) {
-    pctInput.addEventListener("input", updatePigment);
-    pctInput.addEventListener("change", updatePigment);
-  }
+  document.addEventListener("input", () => {
+    updatePigment();
+    hookCopyQuote();
+  });
+
+  document.addEventListener("click", () => {
+    updatePigment();
+    hookCopyQuote();
+  });
+
   if (bodyMm) bodyMm.addEventListener("input", updatePigment);
   if (bodyMicrons) bodyMicrons.addEventListener("input", updatePigment);
-  document.addEventListener("input", updatePigment);
+
   updatePigment();
+  hookCopyQuote();
 })();
 </script>
+ 
 
  
 
