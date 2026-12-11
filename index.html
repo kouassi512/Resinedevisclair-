@@ -255,23 +255,43 @@
   const outDiv = document.getElementById("pigmentResult");
   const bodyMm = document.getElementById("bodyMm");
   const bodyMicrons = document.getElementById("bodyMicrons");
+  function getResineCouche2Kg() {
+    let resineKg = 0;
+    document.querySelectorAll("*").forEach(el => {
+      if (el.children.length === 0 && el.textContent && el.textContent.includes("Partie A (Résine)")) {
+        const parentText = el.parentElement ? el.parentElement.textContent : "";
+        const match = parentText.match(/([\d.,]+)\s*kg/i);
+        if (match) resineKg = parseFloat(match[1].replace(",", ".")) || 0;
+      }
+    });
+    if (!resineKg) {
+      const surfInput = document.querySelector('input[id*="surf"], input[id*="area"], input[id*="m2"]');
+      const lossInput = document.querySelector('input[id*="loss"], input[id*="perte"], input[id*="marge"]');
+      const surf = surfInput ? (parseFloat(surfInput.value.replace(",", ".")) || 0) : 0;
+      const loss = lossInput ? (parseFloat(lossInput.value.replace(",", ".")) || 0) : 0;
+      const mm = bodyMm ? (parseFloat(bodyMm.value.replace(",", ".")) || 1.5) : 1.5;
+      const surfTotal = surf > 0 ? surf * (1 + loss / 100) : 0;
+      resineKg = surfTotal > 0 ? surfTotal * mm * 1.1 * 0.8 : 0;
+    }
+    return resineKg;
+  }
   function updatePigment() {
     if (!pctInput || !outDiv) return;
     const pct = parseFloat(pctInput.value) || 0;
-    const surfInput = document.querySelector('input[id*="surf"], input[id*="area"], input[id*="m2"]');
-    const lossInput = document.querySelector('input[id*="loss"], input[id*="perte"], input[id*="marge"]');
-    const surf = surfInput ? (parseFloat(surfInput.value) || 0) : 0;
-    const loss = lossInput ? (parseFloat(lossInput.value) || 0) : 0;
-    const mm = bodyMm ? (parseFloat(bodyMm.value.replace(",", ".")) || 1.5) : 1.5;
-    const surfTotal = surf > 0 ? surf * (1 + loss / 100) : 0;
-    const resineKg = surfTotal > 0 ? surfTotal * mm * 1.1 * 0.8 : 0;
+    const resineKg = getResineCouche2Kg();
     const pigmentKg = resineKg * (pct / 100);
     const pigmentGrams = Math.round(pigmentKg * 1000);
-    if (resineKg > 0) {
-      outDiv.textContent = "Pigment Couche 2 (" + pct + "%) : " + pigmentKg.toFixed(2) + " kg (" + pigmentGrams + " g)";
-    } else {
-      outDiv.textContent = "Pigment Couche 2 : " + pct + "% de la résine Couche 2";
-    }
+    const ligneTexte = "Pigment Couche 2 (" + pct + "%) : " + pigmentKg.toFixed(2) + " kg (" + pigmentGrams + " g)";
+    outDiv.textContent = resineKg > 0 ? ligneTexte : "Pigment Couche 2 : " + pct + "% de la résine Couche 2";
+    document.querySelectorAll("textarea").forEach(ta => {
+      if (ta.value && (ta.value.includes("DEVIS") || ta.value.includes("Résine") || ta.value.includes("Couche"))) {
+        if (!ta.value.includes("Pigment Couche 2")) {
+          ta.value = ta.value + "\n• " + ligneTexte;
+        } else {
+          ta.value = ta.value.replace(/• Pigment Couche 2[^\n]*/g, "• " + ligneTexte);
+        }
+      }
+    });
   }
   if (pctInput) {
     pctInput.addEventListener("input", updatePigment);
@@ -280,33 +300,11 @@
   if (bodyMm) bodyMm.addEventListener("input", updatePigment);
   if (bodyMicrons) bodyMicrons.addEventListener("input", updatePigment);
   document.addEventListener("input", updatePigment);
+  document.addEventListener("click", () => setTimeout(updatePigment, 150));
   updatePigment();
 })();
 </script>
 
-
-
-      <div class="layer-box">
-        <div class="layer-header">
-          <span>Couche 3 : Finition / Topcoat</span>
-          <label style="display:inline-flex;align-items:center;gap:6px;margin:0;color:var(--text);">
-            <input type="checkbox" id="useTop" checked style="width:auto;" /> Actif
-          </label>
-        </div>
-        <div class="grid-3">
-          <div>
-            <label for="topMm">Épaisseur (mm)</label>
-            <input type="number" id="topMm" step="0.05" min="0" value="0.20" />
-          </div>
-          <div>
-            <label for="topPrice">Prix kit / kg (FCFA)</label>
-            <input type="number" id="topPrice" step="100" min="0" value="6000" />
-          </div>
-          <div>
-            <label for="topInfo">Équivalent microns</label>
-            <input type="text" id="topMicrons" readonly value="200 µm" />
-          </div>
-        </div>
       </div>
     </div>
 
