@@ -247,7 +247,43 @@
       <div style="margin-top:10px;">
   <label for="pigmentPct">Pigment Couche 2 (% résine)</label>
   <input type="number" id="pigmentPct" value="3" min="0" max="20" step="0.5">
+  <div id="pigmentResult" style="margin-top:6px;font-weight:600;"></div>
 </div>
+<script>
+(function() {
+  const pctInput = document.getElementById("pigmentPct");
+  const outDiv = document.getElementById("pigmentResult");
+  const bodyMm = document.getElementById("bodyMm");
+  const bodyMicrons = document.getElementById("bodyMicrons");
+  function updatePigment() {
+    if (!pctInput || !outDiv) return;
+    const pct = parseFloat(pctInput.value) || 0;
+    const surfInput = document.querySelector('input[id*="surf"], input[id*="area"], input[id*="m2"]');
+    const lossInput = document.querySelector('input[id*="loss"], input[id*="perte"], input[id*="marge"]');
+    const surf = surfInput ? (parseFloat(surfInput.value) || 0) : 0;
+    const loss = lossInput ? (parseFloat(lossInput.value) || 0) : 0;
+    const mm = bodyMm ? (parseFloat(bodyMm.value.replace(",", ".")) || 1.5) : 1.5;
+    const surfTotal = surf > 0 ? surf * (1 + loss / 100) : 0;
+    const resineKg = surfTotal > 0 ? surfTotal * mm * 1.1 * 0.8 : 0;
+    const pigmentKg = resineKg * (pct / 100);
+    const pigmentGrams = Math.round(pigmentKg * 1000);
+    if (resineKg > 0) {
+      outDiv.textContent = "Pigment Couche 2 (" + pct + "%) : " + pigmentKg.toFixed(2) + " kg (" + pigmentGrams + " g)";
+    } else {
+      outDiv.textContent = "Pigment Couche 2 : " + pct + "% de la résine Couche 2";
+    }
+  }
+  if (pctInput) {
+    pctInput.addEventListener("input", updatePigment);
+    pctInput.addEventListener("change", updatePigment);
+  }
+  if (bodyMm) bodyMm.addEventListener("input", updatePigment);
+  if (bodyMicrons) bodyMicrons.addEventListener("input", updatePigment);
+  document.addEventListener("input", updatePigment);
+  updatePigment();
+})();
+</script>
+
 
 
       <div class="layer-box">
